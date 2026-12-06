@@ -1,0 +1,59 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# production
+/build
+
+# local data (SQLite database + uploaded files)
+/data/
+!data/.gitkeep
+
+# env
+.env
+.env.local
+.env.*.local
+
+# logs / os
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# local screenshots / one-off verification scripts
+.shots/
+.secret-test*.mjs
+.smoke*.mjs
+.audit*.mjs
+export-smoke.zip
+prompt.md
+
+# prisma local database
+prisma/*.db
+prisma/*.db-journal
+
+# local deployment / verification artifacts
+.remote-inspect.sh
+.verify-login.mjs
+.login-test.ps1
+prod-*.db
+prod-*.png
+login.html
+login-headers.txt
+login-result.html
+home-auth.html
+cookies.txt
+

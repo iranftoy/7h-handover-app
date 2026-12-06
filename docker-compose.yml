@@ -1,0 +1,38 @@
+name: 7h-handover
+
+services:
+  migrate:
+    build:
+      context: .
+      target: migrator
+    environment:
+      DATABASE_URL: file:/app/data/app.db
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_NAME: ${ADMIN_NAME:-七户社管理员}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-7hmakers@2026}
+    volumes:
+      - ./data:/app/data
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    container_name: 7h-handover
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: file:/app/data/app.db
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-with-openssl-rand-hex-32-please}
+      UPLOAD_DIR: /app/data/uploads
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_NAME: ${ADMIN_NAME:-七户社管理员}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-7hmakers@2026}
+      NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME:-创客七户社 · 交接知识库}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

@@ -1,0 +1,25 @@
+name: 7h-handover
+
+services:
+  app:
+    networks:
+      - default
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.7hdocs.rule=Host(`docs.7hmakers.com`)"
+      - "traefik.http.routers.7hdocs.entrypoints=websecure"
+      - "traefik.http.routers.7hdocs.tls=true"
+      - "traefik.http.routers.7hdocs.tls.certresolver=myresolver"
+      - "traefik.http.routers.7hdocs.middlewares=7hdocs-headers"
+      - "traefik.http.routers.7hdocs.service=7hdocs"
+      - "traefik.http.services.7hdocs.loadbalancer.server.port=3000"
+      - "traefik.http.middlewares.7hdocs-headers.headers.stsSeconds=63072000"
+      - "traefik.http.middlewares.7hdocs-headers.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.7hdocs-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.7hdocs-headers.headers.frameDeny=true"
+
+networks:
+  traefik:
+    external: true

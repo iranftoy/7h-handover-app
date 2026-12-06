@@ -1,0 +1,185 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("MEMBER") // MEMBER | ADMIN
+  cohortId     String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  cohort    Cohort?     @relation(fields: [cohortId], references: [id], onDelete: SetNull)
+  documents Document[]  @relation("DocumentAuthor")
+  uploads   Upload[]
+  invites   InviteCode[] @relation("InviteCreator")
+}
+
+model Cohort {
+  id        String   @id @default(cuid())
+  label     String   @unique
+  year      Int
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  documents Document[]
+  users     User[]
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  icon        String   @default("folder")
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  documents Document[]
+  templates Template[]
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  documents DocumentTag[]
+}
+
+model Document {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  summary     String    @default("")
+  content     String    @default("")
+  status      String    @default("DRAFT") // DRAFT | PENDING | PUBLISHED | ARCHIVED
+  pinned      Boolean   @default(false)
+  reviewNote  String?
+  viewCount   Int       @default(0)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  categoryId String?
+  cohortId   String?
+  authorId   String
+
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  cohort   Cohort?   @relation(fields: [cohortId], references: [id], onDelete: SetNull)
+  author   User      @relation("DocumentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  tags        DocumentTag[]
+  revisions   DocumentRevision[]
+  pendingEdit PendingEdit?
+
+  @@index([status, updatedAt])
+  @@index([categoryId])
+  @@index([cohortId])
+  @@index([authorId])
+}
+
+model PendingEdit {
+  id         String   @id @default(cuid())
+  documentId String   @unique
+  editorId   String
+  editorName String
+  title      String
+  summary    String   @default("")
+  content    String   @default("")
+  categoryId String?
+  tags       String   @default("[]")
+  rejected   Boolean  @default(false)
+  reviewNote String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([rejected])
+}
+
+model DocumentTag {
+  documentId String
+  tagId      String
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, tagId])
+  @@index([tagId])
+}
+
+model DocumentRevision {
+  id         String   @id @default(cuid())
+  documentId String
+  title      String
+  content    String
+  editorName String
+  note       String   @default("")
+  createdAt  DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt])
+}
+
+model Template {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  content     String
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+}
+
+model InviteCode {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  role        String    @default("MEMBER")
+  note        String    @default("")
+  maxUses     Int       @default(1)
+  usedCount   Int       @default(0)
+  expiresAt   DateTime?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  createdById String?
+
+  createdBy User? @relation("InviteCreator", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model Upload {
+  id           String   @id @default(cuid())
+  storedName   String   @unique
+  originalName String
+  mime         String
+  size         Int
+  uploaderId   String
+  createdAt    DateTime @default(now())
+
+  uploader User @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+}
+
+model Secret {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  label     String   @default("")
+  value     String
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
